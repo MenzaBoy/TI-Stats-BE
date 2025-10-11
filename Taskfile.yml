@@ -27,3 +27,12 @@ tasks:
     cmds:
       - uv run ruff check .
       - uv run pyright
+
+  test:
+    cmds:
+      - uv run pytest
+  
+  coverage:
+    desc: Run tests with coverage and generate HTML report
+    cmds:
+      - uv run pytest --cov=app --cov-report=html
