@@ -1,0 +1,38 @@
+# https://taskfile.dev
+
+version: '3'
+
+vars:
+  GREETING: Hello, World!
+
+tasks:
+  default:
+    cmds:
+      - echo "{{.GREETING}}"
+    silent: true
+
+  install:
+    cmds:
+      - uv sync
+
+  run-dev:
+    cmds:
+      - uvicorn --reload --host 0.0.0.0 --port 8000 app.main:app
+
+  activate:
+    cmds:
+      - source .venv/bin/activate
+
+  pre-commit:
+    cmds:
+      - uv run ruff check .
+      - uv run pyright
+
+  test:
+    cmds:
+      - uv run pytest
+  
+  coverage:
+    desc: Run tests with coverage and generate HTML report
+    cmds:
+      - uv run pytest --cov=app --cov-report=html
