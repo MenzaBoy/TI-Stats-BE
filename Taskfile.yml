@@ -22,3 +22,8 @@ tasks:
   activate:
     cmds:
       - source .venv/bin/activate
+
+  pre-commit:
+    cmds:
+      - uv run ruff check .
+      - uv run pyright
