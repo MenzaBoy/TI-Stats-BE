@@ -20,8 +20,17 @@ jobs:
             - name: Install the project
               run: uv sync --locked --all-extras --dev
 
-            - name: Lint project
+            - name: Lint
               run: uv run ruff check
 
-            - name: Type check project
+            - name: Type check
               run: uv run pyright
+
+            - name: Run tests
+              run: uv run pytest --cov=app --cov-report=html
+              
+            - name: Upload coverage report
+              uses: actions/upload-artifact@v3
+              with:
+                name: coverage-report
+                path: htmlcov/index.html
