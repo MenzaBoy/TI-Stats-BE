@@ -12,7 +12,7 @@ jobs:
             - name: Checkout repository
               uses: actions/checkout@v5
 
-            - name: Install uv
+            - name: Set up uv
               uses: astral-sh/setup-uv@v6
               with:
                 version: "0.9.2"
@@ -20,8 +20,8 @@ jobs:
             - name: Install the project
               run: uv sync --locked --all-extras --dev
 
-            - name: Install dependencies
-              run: uv sync
-
             - name: Lint project
               run: uv run ruff check
+
+            - name: Type check project
+              run: uv run pyright
