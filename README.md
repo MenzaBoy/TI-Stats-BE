@@ -1,2 +1,3 @@
 # TI-Stats-BE
-TI-Stats Backend
+
+Backend service for Twilight Imperium Stats.

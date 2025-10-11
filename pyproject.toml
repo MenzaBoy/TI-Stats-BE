@@ -1,0 +1,10 @@
+[project]
+name = "ti-stats-be"
+version = "0.1.0"
+description = "A backend service for Twilight Imperium Stats"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.118.3",
+    "uvicorn>=0.37.0",
+]
