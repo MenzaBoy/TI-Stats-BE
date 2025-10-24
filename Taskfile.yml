@@ -1,38 +1,60 @@
-# https://taskfile.dev
-
 version: '3'
 
-vars:
-  GREETING: Hello, World!
+env:
+  AWS_REGION: eu-north-1
+  ECR_REPO: ti-stats-api
 
 tasks:
-  default:
-    cmds:
-      - echo "{{.GREETING}}"
-    silent: true
-
   install:
+    desc: Install dependencies
     cmds:
       - uv sync
 
   run-dev:
+    desc: Run development server
     cmds:
       - uvicorn --reload --host 0.0.0.0 --port 8000 app.main:app
 
-  activate:
+  test:
+    desc: Run tests
     cmds:
-      - source .venv/bin/activate
+      - uv run pytest
+
+  coverage:
+    desc: Run tests with coverage
+    cmds:
+      - uv run pytest --cov=app --cov-report=html
 
   pre-commit:
+    desc: Run linting and type checking
     cmds:
       - uv run ruff check .
       - uv run pyright
 
-  test:
+  docker-build:
+    desc: Build Docker image
     cmds:
-      - uv run pytest
-  
-  coverage:
-    desc: Run tests with coverage and generate HTML report
+      - docker build -t {{.ECR_REPO}}:latest .
+
+  docker-run:
+    desc: Run Docker container locally
     cmds:
-      - uv run pytest --cov=app --cov-report=html
+      - docker run -p 8000:8000 --env-file .env {{.ECR_REPO}}:latest
+
+  deploy:
+    desc: Deploy to AWS (requires AWS credentials)
+    cmds:
+      - task: docker-build
+      - task: aws-docker-push
+
+  aws-docker-push:
+    desc: Push Docker image to ECR
+    cmds:
+      - source .env && aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/{{.ECR_REPO}}
+      - docker tag {{.ECR_REPO}}:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/{{.ECR_REPO}}:latest
+      - source .env && docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/{{.ECR_REPO}}:latest
+
+  status:
+    desc: Check deployment status
+    cmds:
+      - source .env && aws ecs describe-services --cluster ti-stats-cluster --services ti-stats-backend-service --query 'services[0].{Status:status,Running:runningCount}' --output table --region $AWS_REGION
